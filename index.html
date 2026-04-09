@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOCCS Reporting Environment Matrix</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #fff; color: #1a1a1a; padding: 2rem; }
+h1 { font-size: 20px; font-weight: 500; margin-bottom: 0.25rem; }
+.subtitle { font-size: 13px; color: #666; margin-bottom: 1.5rem; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 1.25rem; }
+.controls label { font-size: 13px; color: #555; }
+.controls select { font-size: 13px; padding: 5px 10px; border: 0.5px solid #ccc; border-radius: 6px; background: #fff; }
+.controls input[type=text] { font-size: 13px; padding: 5px 10px; border: 0.5px solid #ccc; border-radius: 6px; width: 180px; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #555; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 900px; font-size: 12px; }
+th { background: #f4f4f2; font-weight: 500; font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.03em; padding: 8px 10px; border: 0.5px solid #ddd; white-space: nowrap; }
+th.report-col { min-width: 220px; position: sticky; left: 0; background: #f4f4f2; z-index: 2; }
+td { padding: 7px 10px; border: 0.5px solid #e5e5e5; vertical-align: middle; }
+td.agency-cell { font-size: 11px; font-weight: 500; color: #555; background: #f9f9f7; white-space: nowrap; }
+td.report-cell { position: sticky; left: 0; background: #fff; z-index: 1; min-width: 220px; }
+td.report-name { font-size: 12px; color: #1a1a1a; line-height: 1.4; }
+.section-label { font-size: 11px; color: #888; margin-top: 2px; font-style: italic; }
+.goal-cell { text-align: center; }
+.pip { display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+.pip-full { background: #1D9E75; }
+.pip-partial { background: #EF9F27; }
+.pip-none { background: #ddd; }
+tr:hover td { background: #f9f9f7; }
+tr:hover td.report-cell { background: #f9f9f7; }
+.agency-header td { background: #E1F5EE; color: #0F6E56; font-weight: 500; font-size: 11px; padding: 5px 10px; border: 0.5px solid #9FE1CB; }
+.note { font-size: 11px; color: #666; margin-top: 1.25rem; line-height: 1.7; border-top: 0.5px solid #e5e5e5; padding-top: 1rem; }
+.note strong { color: #333; }
+
+@media (prefers-color-scheme: dark) {
+  body { background: #1a1a18; color: #e8e8e4; }
+  th { background: #2c2c2a; color: #aaa; border-color: #3a3a38; }
+  th.report-col { background: #2c2c2a; }
+  td { border-color: #333; }
+  td.agency-cell { background: #242422; color: #999; }
+  td.report-cell { background: #1a1a18; }
+  td.report-name { color: #e8e8e4; }
+  .section-label { color: #777; }
+  tr:hover td, tr:hover td.report-cell { background: #242422; }
+  .agency-header td { background: #0F3D2D; color: #5DCAA5; border-color: #1D5E45; }
+  .controls label { color: #aaa; }
+  .controls select, .controls input[type=text] { background: #2c2c2a; color: #e8e8e4; border-color: #444; }
+  .pip-none { background: #444; }
+  .note { color: #888; border-color: #333; }
+  .note strong { color: #bbb; }
+  .legend-item { color: #999; }
+  h1 { color: #e8e8e4; }
+  .subtitle { color: #888; }
+}
+</style>
+</head>
+<body>
+
+<h1>DOCCS Reporting Environment Matrix</h1>
+<p class="subtitle">Inventory of reports produced by DOCCS and oversight agencies, mapped to DOCCS organizational goals</p>
+
+<div class="controls">
+  <label>Filter by agency:</label>
+  <select id="agencyFilter" onchange="renderTable()">
+    <option value="all">All agencies</option>
+    <option value="DOCCS">DOCCS (self-reported)</option>
+    <option value="NYS OIG">NYS OIG</option>
+    <option value="SCOC">SCOC</option>
+    <option value="OSC">Office of State Comptroller</option>
+    <option value="NYS AG">NYS Attorney General</option>
+    <option value="CANY">CANY</option>
+    <option value="DOJ">DOJ / Federal</option>
+    <option value="Board of Parole">NYS Board of Parole</option>
+    <option value="OER">Office of Employee Relations</option>
+    <option value="OSI">DOCCS OSI</option>
+  </select>
+  <label>Filter by goal:</label>
+  <select id="goalFilter" onchange="renderTable()">
+    <option value="all">All goals</option>
+    <option value="0">Custody &amp; security</option>
+    <option value="1">Humane conditions</option>
+    <option value="2">Rehabilitation</option>
+    <option value="3">Reentry / community supervision</option>
+    <option value="4">Legal compliance</option>
+    <option value="5">Workforce management</option>
+    <option value="6">Fiscal accountability</option>
+    <option value="7">Equity &amp; civil rights</option>
+  </select>
+  <input type="text" id="searchBox" placeholder="Search reports..." oninput="renderTable()">
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="dot pip-full"></div> Primary evidence</div>
+  <div class="legend-item"><div class="dot pip-partial"></div> Partial / indirect evidence</div>
+  <div class="legend-item"><div class="dot pip-none"></div> Not addressed</div>
+</div>
+
+<div class="tbl-wrap">
+<table id="matrix">
+<thead>
+<tr>
+  <th style="min-width:100px">Agency</th>
+  <th class="report-col">Report / document</th>
+  <th style="min-width:70px">Frequency</th>
+  <th>Custody &amp; security</th>
+  <th>Humane conditions</th>
+  <th>Rehabilitation</th>
+  <th>Reentry / comm. supervision</th>
+  <th>Legal compliance</th>
+  <th>Workforce management</th>
+  <th>Fiscal accountability</th>
+  <th>Equity &amp; civil rights</th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+
+<div class="note">
+  <strong>Goal definitions:</strong> Custody &amp; security = preventing escapes, managing violence, facility safety. Humane conditions = out-of-cell time, medical care, diet, HALT compliance. Rehabilitation = programming, education, vocational training, mental health treatment. Reentry / community supervision = parole outcomes, recidivism, reintegration services. Legal compliance = adherence to statutes (HALT, PREA, Taylor Law, court orders). Workforce management = staffing levels, overtime, recruitment, discipline, workers' comp. Fiscal accountability = spending, contracting, budget efficiency. Equity &amp; civil rights = racial disparities in discipline, use of force, sexual abuse, due process.
+  <br><br>
+  <strong>Coverage gaps:</strong> No single report provides primary evidence across all eight goals. Rehabilitation, humane conditions, and equity are most poorly covered by DOCCS self-reporting and best covered by oversight agencies — illustrating a structural accountability gap.
+  <br><br>
+  <strong>Sources:</strong> DOCCS Research &amp; Reports portal (doccs.ny.gov); NYS OIG reports (ig.ny.gov); SCOC annual reports and mortality reviews (scoc.ny.gov); OSC state agency audits (osc.ny.gov); NYS AG Office of Special Investigation annual reports (ag.ny.gov); CANY monitoring reports (correctionalassociation.org); DOJ PREA audit program; NYS Board of Parole legislative reports; NYS Office of Employee Relations.
+</div>
+
+<script>
+const F = 1, P = 2, N = 0;
+const data = [
+  {agency:"DOCCS", report:"Monthly Fact Sheet", freq:"Monthly", g:[F,N,P,P,N,P,N,P], note:"Core stats snapshot"},
+  {agency:"DOCCS", report:"Incarcerated Profile Report", freq:"Monthly", g:[N,N,N,N,N,N,N,F], note:"Demographic breakdown"},
+  {agency:"DOCCS", report:"HALT Monthly Report", freq:"Monthly", g:[P,F,P,N,F,N,N,P], note:"Segregated confinement / RRU data"},
+  {agency:"DOCCS", report:"HALT Incident List", freq:"Monthly", g:[F,F,N,N,F,N,N,P], note:"SHU-eligible incidents"},
+  {agency:"DOCCS", report:"Community Supervision Legislative Report", freq:"Annual", g:[N,N,P,F,F,N,N,N], note:"Parole / community supervision"},
+  {agency:"DOCCS", report:"Recidivism Research (3-Year Post-Release Follow-Up)", freq:"Periodic", g:[N,N,F,F,N,N,N,P], note:"Release cohort tracking"},
+  {agency:"DOCCS", report:"Security Overtime & Staffing Report", freq:"Annual (mandated)", g:[F,P,N,N,P,F,F,N], note:"Post closures, overtime, vacancies"},
+  {agency:"DOCCS", report:"PREA Annual Summary Report", freq:"Annual", g:[N,F,N,N,F,N,N,F], note:"Sexual abuse allegations"},
+  {agency:"DOCCS", report:"In-Custody Deaths Report", freq:"Periodic", g:[P,F,N,N,F,N,N,F], note:"Deaths by custody type / cause"},
+  {agency:"DOCCS", report:"Body Imaging Scanner Report", freq:"Annual", g:[F,P,N,N,F,N,N,N], note:"Contraband screening data"},
+  {agency:"DOCCS", report:"Psychological Screening Program Report", freq:"Annual (mandated)", g:[N,N,N,N,F,F,N,N], note:"CO candidate screening"},
+  {agency:"DOCCS", report:"Earned Eligibility Program Semiannual Report", freq:"Semiannual", g:[N,N,F,F,F,N,N,P], note:"Parole eligibility outcomes"},
+  {agency:"DOCCS", report:"Parole Board Legislative Report", freq:"Annual", g:[N,N,P,F,F,N,N,P], note:"Board interview dispositions"},
+  {agency:"DOCCS", report:"Foreign Born Incarcerated Population Report", freq:"Annual", g:[N,N,N,N,N,N,N,F], note:"Immigration-linked demographics"},
+
+  {agency:"NYS OIG", report:"HALT Act Compliance Review (2024)", freq:"Ad hoc", g:[N,F,P,N,F,N,N,F], note:"Landmark 2-year HALT audit"},
+  {agency:"NYS OIG", report:"Racial Disparities in Discipline Report (2022)", freq:"Ad hoc", g:[N,P,N,N,F,N,N,F], note:"Systemic bias analysis"},
+  {agency:"NYS OIG", report:"DOCCS Drug Testing Program Report", freq:"Ad hoc", g:[P,P,N,N,F,N,N,F], note:"Contraband testing validity"},
+  {agency:"NYS OIG", report:"Lost Wage Benefit / Workers' Comp Review (2023)", freq:"Ad hoc", g:[N,N,N,N,F,F,F,N], note:"Fraudulent WC claims by staff"},
+  {agency:"NYS OIG", report:"OIG Biennial Report (DOCCS section)", freq:"Biennial", g:[P,P,N,N,F,F,N,F], note:"Overview of investigations & audits"},
+
+  {agency:"SCOC", report:"Annual Report", freq:"Annual", g:[P,P,N,N,P,N,N,P], note:"Limited — largely advisory now"},
+  {agency:"SCOC", report:"Medical Review Board Mortality Reports", freq:"Ongoing", g:[N,F,N,N,F,N,N,F], note:"Deaths in custody reviews"},
+  {agency:"SCOC", report:"Facility Inspection Reports", freq:"Periodic (limited)", g:[F,F,N,N,F,N,N,N], note:"Physical conditions & compliance"},
+  {agency:"SCOC", report:"Incarcerated Statistics Report", freq:"Periodic", g:[P,N,N,N,N,N,N,F], note:"Population counts across facilities"},
+  {agency:"SCOC", report:"Citizen's Policy & Complaint Review Council Reports", freq:"Ongoing", g:[N,P,N,N,P,N,N,F], note:"Grievance appeal determinations"},
+
+  {agency:"OSC", report:"Performance Audits of DOCCS programs", freq:"Ad hoc", g:[P,P,P,P,F,F,F,P], note:"Financial & programmatic audits"},
+  {agency:"OSC", report:"SCOC Oversight Capacity Audit", freq:"Ad hoc", g:[N,N,N,N,F,N,N,N], note:"OSC review of SCOC effectiveness"},
+  {agency:"OSC", report:"Open Book NY (DOCCS expenditure data)", freq:"Ongoing", g:[N,N,N,N,N,N,F,N], note:"Contracts, payments, spending"},
+
+  {agency:"NYS AG", report:"OSI Annual Report (Office of Special Investigation)", freq:"Annual", g:[P,F,N,N,F,F,N,F], note:"Deaths, use of force, pattern investigations"},
+  {agency:"NYS AG", report:"Investigative Reports on Specific Incidents", freq:"Ad hoc", g:[N,F,N,N,F,F,N,F], note:"Individual death / misconduct investigations"},
+  {agency:"NYS AG", report:"Pattern-or-Practice Investigations", freq:"Ad hoc", g:[N,F,N,N,F,P,N,F], note:"Systemic civil rights violations"},
+
+  {agency:"CANY", report:"Prison Conditions Monitoring Reports", freq:"Periodic", g:[N,F,F,F,P,N,N,F], note:"Independent facility monitoring"},
+  {agency:"CANY", report:"HALT Implementation Assessment (2022–2023)", freq:"Ad hoc", g:[P,F,P,N,F,N,N,F], note:"Early HALT roll-out analysis"},
+  {agency:"CANY", report:"Joint Legislative Budget Testimony", freq:"Annual", g:[P,P,F,P,F,P,F,F], note:"Policy advocacy & oversight brief"},
+
+  {agency:"DOJ", report:"PREA Facility Audit Reports (DOJ-certified auditors)", freq:"Rolling 3-yr cycle", g:[N,F,N,N,F,N,N,F], note:"Sexual abuse standards compliance"},
+  {agency:"DOJ", report:"Bureau of Justice Statistics — DOCCS data submissions", freq:"Annual", g:[P,N,P,F,N,N,N,F], note:"National comparative data"},
+
+  {agency:"Board of Parole", report:"Parole Board Legislative Report", freq:"Annual", g:[N,N,P,F,F,N,N,P], note:"Interview stats, grant rates, criteria"},
+  {agency:"Board of Parole", report:"Parole Calendar / Decision Data (public)", freq:"Ongoing", g:[N,N,P,F,P,N,N,F], note:"Individual-level parole decisions"},
+
+  {agency:"OER", report:"Taylor Law / Labor Relations Reports & Arbitration Awards", freq:"Ad hoc", g:[N,N,N,N,F,F,P,N], note:"Collective bargaining, dispute resolution"},
+  {agency:"OER", report:"State Workforce Data (DOCCS staffing section)", freq:"Annual", g:[N,N,N,N,N,F,P,N], note:"Headcount, vacancies, compensation"},
+
+  {agency:"OSI", report:"OSI Quarterly Investigation Summaries (proposed / partial)", freq:"Ad hoc / inconsistent", g:[P,F,N,N,F,F,N,F], note:"Internal misconduct investigations"},
+  {agency:"OSI", report:"Most Wanted Fugitives List", freq:"Ongoing", g:[F,N,N,P,F,N,N,N], note:"Parole absconder tracking"},
+];
+
+function pip(val){
+  if(val===1) return '<span class="pip pip-full" title="Primary evidence"></span>';
+  if(val===2) return '<span class="pip pip-partial" title="Partial / indirect evidence"></span>';
+  return '<span class="pip pip-none" title="Not addressed"></span>';
+}
+
+function renderTable(){
+  const af = document.getElementById('agencyFilter').value;
+  const gf = document.getElementById('goalFilter').value;
+  const search = document.getElementById('searchBox').value.toLowerCase();
+
+  let filtered = data.filter(r => {
+    if(af !== 'all' && r.agency !== af) return false;
+    if(gf !== 'all'){
+      const idx = parseInt(gf);
+      if(r.g[idx] === 0) return false;
+    }
+    if(search && !r.report.toLowerCase().includes(search) && !r.agency.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  const agencies = [...new Set(filtered.map(r=>r.agency))];
+  let html = '';
+  agencies.forEach(ag => {
+    const rows = filtered.filter(r=>r.agency===ag);
+    html += `<tr class="agency-header"><td colspan="11">${ag}</td></tr>`;
+    rows.forEach(r => {
+      html += `<tr>
+        <td class="agency-cell">${r.agency}</td>
+        <td class="report-cell">
+          <div class="report-name">${r.report}</div>
+          <div class="section-label">${r.note}</div>
+        </td>
+        <td style="font-size:11px;color:#888;white-space:nowrap">${r.freq}</td>
+        ${r.g.map(v=>`<td class="goal-cell">${pip(v)}</td>`).join('')}
+      </tr>`;
+    });
+  });
+  document.getElementById('tbody').innerHTML = html;
+}
+
+renderTable();
+</script>
+</body>
+</html>
